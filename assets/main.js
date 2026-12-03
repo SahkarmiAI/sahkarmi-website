@@ -1,6 +1,6 @@
 /* Site settings: fill these in before going live. Empty links stay hidden. */
 const SITE = {
-  contactEmail: 'ai@sahkarmi.ai',
+  contactEmail: 'ai@sahkarmi.ai', // also written in index.html's contact section
   formEndpoint: 'https://script.google.com/macros/s/AKfycbxk5FLjhs2GxeU6H1pHWdveUXPXt8BvPi7oVV7RxauWxfAQihfprSsI3z-4RI1vq0zAaA/exec', // Google Apps Script web app (apps-script/contact.gs); see README. Empty = the form points people to the email instead.
   bookingUrl: '',      // calendar booking page
   founderLinkedIn: ''
@@ -58,11 +58,11 @@ stops.forEach((b, i) => b.onclick = () => {
 });
 
 // Worker tiles: a soft light follows the pointer
-$('.tiles').addEventListener('pointermove', e => $$('.tiles li').forEach(li => {
+$$('.tiles').forEach(t => t.addEventListener('pointermove', e => t.querySelectorAll('li').forEach(li => {
   const r = li.getBoundingClientRect();
   li.style.setProperty('--mx', `${e.clientX - r.left}px`);
   li.style.setProperty('--my', `${e.clientY - r.top}px`);
-}));
+})));
 
 // Each list row lights its layer in the stack
 const planes = [...$('.stack').children];
@@ -72,9 +72,7 @@ $$('.layers div').forEach((row, i) => ['pointerenter', 'pointerleave'].forEach(e
   planes[i].classList.toggle('on', on);
 })));
 
-// Contact details and optional links
-$('#email').textContent = SITE.contactEmail;
-$('#email').href = `mailto:${SITE.contactEmail}`;
+// Optional links
 [['#booking', SITE.bookingUrl], ['#linkedin', SITE.founderLinkedIn]].forEach(([s, url]) => { if (url) { $(s).href = url; $(s).hidden = false; } });
 $('#year').textContent = new Date().getFullYear();
 

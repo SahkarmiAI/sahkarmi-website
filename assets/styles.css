@@ -80,6 +80,8 @@ b { font-weight: 400; }
 .hero h1 { font-size: clamp(2.1rem, 1.25rem + 2.9vw, 3.5rem); line-height: 1.1; letter-spacing: -.015em; margin-bottom: 1.25rem; }
 .sign { color: var(--quiet); margin-bottom: 2.5rem; }
 .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
+.hero .ctas { width: max-content; max-width: calc(100vw - 2 * clamp(1.25rem, 4vw, 3rem)); } /* three buttons on one line where they fit, wider than the text column */
+.scan { color: var(--quiet); font-size: 1rem; margin: .75rem 0 0; }
 
 .letter { max-width: 38rem; padding: .5rem 1.75rem 1.75rem; }
 .finds { list-style: none; margin: 0; padding: 0; }
@@ -130,7 +132,25 @@ details[open]::details-content { height: auto; }
 .tiles h3, .word { background: linear-gradient(180deg, var(--ink) 25%, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px var(--glow)); }
 .tiles h3 { font-size: clamp(2.5rem, 1.8rem + 2vw, 3.5rem); font-weight: 300; line-height: 1.1; }
 .means { color: var(--blue); font-size: 1rem; margin: .25rem 0 1.25rem; }
-.tiles p:last-child, .tiles p:not(.means) { color: var(--quiet); margin-bottom: 0; }
+.tiles p:not(.means) { color: var(--quiet); margin-bottom: 0; }
+.tiles .eg { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink); font-size: 1rem; }
+.eg::before { content: 'Example note'; display: block; color: var(--blue); font-size: .875rem; margin-bottom: .25rem; } /* samples, not results */
+.tiles.four { grid-template-columns: repeat(4, 1fr); }
+.tiles.four li { padding-inline: 1.5rem; }
+.tiles.four h3 { font-size: clamp(2.25rem, 1.6rem + 1.4vw, 2.75rem); }
+.tiles.solo { grid-template-columns: 1fr; margin-top: 3rem; }
+.solo li { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: auto 1fr; column-gap: 4rem; align-items: center; } /* wide: name left, text right */
+.solo .means { margin-bottom: 0; }
+.tag, .tiles .tag { display: inline-block; margin: 0 0 1rem; padding: .1rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--blue); font-size: .875rem; }
+.also { color: var(--quiet); max-width: 44rem; margin: 2rem 0 2.5rem; }
+.also b { color: var(--ink); }
+.group { margin: 4rem 0 1.25rem; font-size: 1.5rem; }
+.group small { margin-left: .5rem; color: var(--quiet); font-size: 1rem; }
+/* On request: a short row, not cards */
+.req { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem 2rem; }
+.req li { padding-top: 1rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: 1rem; }
+.req b { display: block; color: var(--ink); font-size: 1.25rem; }
+.req .means { display: block; margin: 0 0 .5rem; }
 
 /* How we work: a line that fills as you scroll */
 .timeline { --dir: 90deg; position: relative; list-style: none; margin: 3.5rem 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem; }
@@ -177,7 +197,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
 
 @media (max-width: 960px) {
   .split, .contact { grid-template-columns: 1fr; gap: 2.5rem; }
-  .tiles { grid-template-columns: 1fr 1fr; }
+  .tiles, .tiles.four, .req { grid-template-columns: 1fr 1fr; }
   .stack { position: relative; top: 0; height: 24rem; }
   .stack i { width: 12rem; height: 12rem; margin: -6rem; }
 }
@@ -196,7 +216,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .why { padding: 0 0 1.25rem; }
   .bars p { grid-template-columns: 6.5rem 1fr 3.25rem; gap: .75rem; }
   .level { grid-template-columns: 1fr; gap: .5rem; }
-  .tiles { grid-template-columns: 1fr; }
+  .tiles, .tiles.four, .req { grid-template-columns: 1fr; }
+  .solo li { display: block; }
+  .solo .means { margin-bottom: 1.25rem; }
   .timeline { --dir: 180deg; grid-template-columns: 1fr; gap: 2rem; padding-left: 2rem; }
   .timeline::before, .timeline::after { top: 0; bottom: 0; left: .45rem; right: auto; width: 1px; height: auto; }
   .timeline li { padding-top: 0; }

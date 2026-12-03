@@ -15,8 +15,8 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <!-- Fonts load without blocking the first paint (media swaps to "all" once loaded) -->
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap&text=%E0%A4%95%E0%A4%96%E0%A4%A4%E0%A4%A7%E0%A4%A8%E0%A4%AA%E0%A4%AC%E0%A4%AE%E0%A4%B0%E0%A4%B2%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%BF%E0%A5%80%E0%A5%81%E0%A5%83%E0%A5%87%E0%A5%8D" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=2"> <!-- bump v when styles change, so browsers drop their cached copy -->
+<link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap&text=%E0%A4%81%E0%A4%85%E0%A4%86%E0%A4%88%E0%A4%89%E0%A4%95%E0%A4%96%E0%A4%97%E0%A4%9A%E0%A4%9B%E0%A4%9C%E0%A4%9F%E0%A4%A4%E0%A4%A5%E0%A4%A6%E0%A4%A8%E0%A4%AA%E0%A4%AC%E0%A4%AD%E0%A4%AE%E0%A4%AF%E0%A4%B0%E0%A4%B2%E0%A4%B5%E0%A4%B8%E0%A4%B9%E0%A4%BC%E0%A4%BE%E0%A4%BF%E0%A5%80%E0%A5%81%E0%A5%87%E0%A5%8B%E0%A5%8D" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=3"> <!-- bump v when styles change, so browsers drop their cached copy -->
 <script>
   try { document.documentElement.dataset.theme = localStorage.getItem('sahkarmi-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro'); // hero waits for its reveal (main.js)
@@ -26,7 +26,7 @@
 <a class="skip" href="#note">Skip to the note</a>
 <header class="bar">
   <a class="mark" href="#top"><img class="for-dark" src="assets/logo-dark.png" alt="Sahkarmi" width="426" height="104"><img class="for-light" src="assets/logo-light.png" alt="Sahkarmi" width="426" height="104"></a>
-  <nav aria-label="Main"><a href="#workers">Workers</a><a href="#how">How we work</a><a href="#about">About</a></nav>
+  <nav aria-label="Main"><a href="#team">Workers</a><a href="#how">How we work</a><a href="#about">About</a></nav>
   <button class="theme" id="theme" type="button" aria-label="Dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z"/></svg></button>
   <a class="in" href="https://app.sahkarmi.ai/signin" target="_blank" rel="noopener">Log in</a>
   <a class="btn ghost up" href="https://app.sahkarmi.ai/signup" target="_blank" rel="noopener">Sign up</a>
@@ -44,7 +44,8 @@
       <p class="date"><time id="today"></time>, 06:10</p>
       <h1>Good morning. You spent $1,642 on AI yesterday. I know where every dollar went, and $242 of it was wasted.</h1>
       <p class="sign">Hisaab (<span lang="hi">हिसाब</span>), your AI spend worker</p>
-      <p class="ctas"><a class="btn magnet" href="https://app.sahkarmi.ai/signup" target="_blank" rel="noopener">Get started</a> <a class="btn ghost" href="#talk">Talk to Naivedya</a> <a class="btn ghost" href="#note">See what it found</a></p>
+      <p class="ctas"><a class="btn magnet" href="https://app.sahkarmi.ai/signup" target="_blank" rel="noopener">Get started</a> <a class="btn" href="#talk">Book a free Money Scan</a> <a class="btn ghost" href="#talk">Talk to Naivedya</a></p>
+      <p class="scan">Money Scan: 14 days, look only, nothing changed.</p>
     </div>
 
     <article class="panel letter" id="note" aria-label="What Hisaab found">
@@ -81,6 +82,21 @@
   </div>
 </section>
 
+<!-- HISAAB'S TEAM: the smaller workers inside Hisaab -->
+<section class="wrap" id="team">
+  <h2>Hisaab's team.</h2>
+  <p class="intro">Hisaab works with four smaller workers, each on one part of what you spend on software and AI. Here is how each might start its morning.</p>
+  <ul class="tiles four">
+    <li><p class="tag">Part of Hisaab</p><h3>Upyog</h3><p class="means"><span lang="hi">उपयोग</span> means usage</p><p>Finds every AI tool your team uses, approved or not, and shows usage and cost by tool and team.</p><p class="eg">“14 AI tools in use this week. Three aren't on the approved list.”</p></li>
+    <li><p class="tag">Part of Hisaab</p><h3>Kursi</h3><p class="means"><span lang="hi">कुर्सी</span> means chair, seat</p><p>Finds paid seats nobody uses, asks the person in Slack, and frees the seat once someone says yes.</p><p class="eg">“9 paid seats unused for 60 days. I've asked each person in Slack; 4 said they don't need theirs.”</p></li>
+    <li><p class="tag">Part of Hisaab</p><h3>Karaar</h3><p class="means"><span lang="hi">करार</span> means agreement</p><p>Reads every software contract. Every date and price links back to the line it came from.</p><p class="eg">“3 new contracts read overnight. One renews at a higher price; see clause 7.2.”</p></li>
+    <li><p class="tag">Part of Hisaab</p><h3>Tareekh</h3><p class="means"><span lang="hi">तारीख</span> means date</p><p>Watches the cancel-by date, not the renewal date, and gets a keep, cut or cancel decision in time.</p><p class="eg">“Your design tool's cancel-by date is in 21 days, a month before it renews. Keep, cut or cancel?”</p></li>
+  </ul>
+  <p class="also">Every quarter, <b>Chhantai</b> (<span lang="hi">छँटाई</span>, trimming) adds a report that finds apps doing the same job and suggests which one to keep.</p>
+  <p class="ctas"><a class="btn" href="#talk">Book a free Money Scan</a></p>
+  <p class="scan">14 days, look only, nothing changed.</p>
+</section>
+
 <!-- CONTROL -->
 <section class="wrap split" id="control">
   <div>
@@ -97,16 +113,30 @@
   </div>
 </section>
 
-<!-- WORKERS -->
-<section class="wrap" id="workers">
-  <h2>More colleagues, same habits.</h2>
-  <p class="intro">Each one runs a daily job in your back office, investigates what's wrong, and leaves you a note like Hisaab's. Here is how each would start its morning.</p>
+<!-- COMING NEXT -->
+<section class="wrap" id="next">
+  <p class="tag">Coming 2027</p>
+  <h2>Coming next.</h2>
+  <p class="intro">Each one does one job every day and leaves you a note like Hisaab's. Here is how each might start its morning.</p>
+  <h3 class="group">Access</h3>
   <ul class="tiles">
-    <li><h3>Tula</h3><p class="means"><span lang="hi">तुला</span> means balance</p><p>“412 invoices matched overnight. Six didn't, and two of those are GST mismatches to fix before Friday's filing.”</p></li>
-    <li><h3>Nidhi</h3><p class="means"><span lang="hi">निधि</span> means treasure</p><p>“₹18.4 lakh came in yesterday. Three clients are past 45 days; I've drafted reminders for you to approve.”</p></li>
-    <li><h3>Lekha</h3><p class="means"><span lang="hi">लेखा</span> means record</p><p>“86 KYC files processed. Four have a PAN that doesn't match the name on record.”</p></li>
-    <li><h3>Smriti</h3><p class="means"><span lang="hi">स्मृति</span> means memory</p><p>“Your CRM contract renews itself in 41 days. You use 60% of the seats you pay for.”</p></li>
-    <li><h3>Prahari</h3><p class="means"><span lang="hi">प्रहरी</span> means sentinel</p><p>“TDS is due in 9 days. Two vendor payments are missing deductions; details attached.”</p></li>
+    <li><h3>Aana-Jaana</h3><p class="means"><span lang="hi">आना-जाना</span> means coming and going</p><p>New joiners ready on day one; leavers fully closed and checked.</p><p class="eg">“2 people start on Monday and their accounts are ready. Yesterday's leaver is closed in 11 apps and checked.”</p></li>
+    <li><h3>Jaanch</h3><p class="means"><span lang="hi">जाँच</span> means check</p><p>Runs access reviews in Slack, removes what's rejected, and hands your auditor the pack.</p><p class="eg">“Access review sent to 6 managers in Slack. 14 rejected rights removed.”</p></li>
+    <li><h3>Pahredar</h3><p class="means"><span lang="hi">पहरेदार</span> means guard</p><p>Watches admin access daily; gives temporary admin and takes it back.</p><p class="eg">“3 new admins since yesterday. The temporary one has been taken back.”</p></li>
+  </ul>
+  <h3 class="group">AI control <small>works with Upyog</small></h3>
+  <ul class="tiles">
+    <li><h3>Chaabi</h3><p class="means"><span lang="hi">चाबी</span> means key</p><p>Finds API keys and robot accounts, finds their owners, and switches off the orphans.</p><p class="eg">“27 API keys found. 4 have no owner; unless someone claims them, I switch them off on Friday.”</p></li>
+    <li><h3>Saarthi</h3><p class="means"><span lang="hi">सारथी</span> means guide</p><p>Keeps a register of your AI agents, from launch to retirement.</p><p class="eg">“12 AI agents on the register. One hasn't run in 30 days; shall I retire it?”</p></li>
+  </ul>
+  <h3 class="group">On request</h3>
+  <ul class="req">
+    <li><b>Mol-Bhav</b><span class="means"><span lang="hi">मोल-भाव</span> bargaining</span>Builds your negotiation pack before a renewal.</li>
+    <li><b>Khareed</b><span class="means"><span lang="hi">ख़रीद</span> purchase</span>One door for buying software, with security, legal and finance checks at once.</li>
+    <li><b>Dukaan</b><span class="means"><span lang="hi">दुकान</span> shop</span>An app shop in Slack that offers free seats first.</li>
+    <li><b>Anumati</b><span class="means"><span lang="hi">अनुमति</span> permission</span>Access requests in plain words, granted after approval and removed on the end date.</li>
+  </ul>
+  <ul class="tiles solo">
     <li class="yours"><h3>Your job</h3><p class="means">A worker built around it</p><p>Have a different job in mind? We build custom workers too.</p><a href="#talk">Tell us about it</a></li>
   </ul>
 </section>
@@ -120,7 +150,6 @@
     <li><span>Week 4</span><h3>A trial on your past cases</h3><p>It works through hundreds of your real past cases. You read the results and decide whether it goes live.</p></li>
     <li><span>Then, every day</span><h3>On the job</h3><p>It runs within the limits you set. We watch it, fix what it gets wrong and re-test before every change.</p></li>
   </ol>
-  <p class="quiet">The pilot is a fixed price, quoted after our first call. Each live worker then has a monthly fee.</p>
 </section>
 
 <!-- BUILT WITH -->
@@ -169,8 +198,8 @@
   <div class="panel contact">
     <div>
       <h2>Tell us the job nobody wants to do.</h2>
-      <p>We reply within one working day, then you speak with Naivedya for 30 minutes and get a short proposal with a fixed pilot price.</p>
-      <p class="quiet">Prefer email? Write to <a id="email" href="#"></a>. <a id="booking" href="#" target="_blank" rel="noopener" hidden>Or pick a time on the calendar.</a></p>
+      <p>We reply within one working day, then you speak with Naivedya for 30 minutes and get a short proposal.</p>
+      <p class="quiet">Prefer email? Write to <a href="mailto:ai@sahkarmi.ai">ai@sahkarmi.ai</a>. <a id="booking" href="#" target="_blank" rel="noopener" hidden>Or pick a time on the calendar.</a></p>
     </div>
     <form class="form" id="form">
       <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -180,7 +209,7 @@
       <label>Phone or WhatsApp (optional)<input name="phone" type="tel" autocomplete="tel"></label>
       <label class="full">What are you looking for?
         <select name="track">
-          <option>Hisaab: audit our AI spend</option>
+          <option>Hisaab: book a free Money Scan</option>
           <option>An AI worker for another job</option>
           <option>Help with our own AI agents</option>
           <option>Not sure yet</option>
@@ -195,13 +224,13 @@
 </main>
 
 <footer class="wrap foot">
-  <nav aria-label="Footer"><a href="#hisaab">Hisaab</a><a href="#workers">Workers</a><a href="#how">How we work</a><a href="#about">About</a><a href="#talk">Contact</a></nav>
+  <nav aria-label="Footer"><a href="#hisaab">Hisaab</a><a href="#team">Workers</a><a href="#how">How we work</a><a href="#about">About</a><a href="#talk">Contact</a></nav>
   <p>Sahkarmi. AI workers, built and run for you. © <span id="year"></span></p>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-<script src="assets/main.js?v=2"></script> <!-- bump v when main.js changes -->
+<script src="assets/main.js?v=3"></script> <!-- bump v when main.js changes -->
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module" src="assets/flow.js"></script>
 </body>
