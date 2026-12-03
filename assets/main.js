@@ -84,7 +84,7 @@ document.addEventListener('click', e => {
   if (!to) return;
   e.preventDefault();
   to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  history.pushState(null, '', a.hash);
+  history.pushState(null, '', a.hash === '#top' ? location.pathname + location.search : a.hash); // back to top leaves a clean URL
 });
 
 // Motion (GSAP). Everything is readable without it; reduced-motion users get the final state.
