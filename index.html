@@ -9,14 +9,14 @@
 <meta property="og:description" content="Hisaab audits your AI spend every day, proves each fix on your own requests and asks before it acts.">
 <meta property="og:type" content="website">
 <meta name="author" content="Naivedya Tiwari">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <!-- Fonts load without blocking the first paint (media swaps to "all" once loaded) -->
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap&text=%E0%A4%95%E0%A4%96%E0%A4%A4%E0%A4%A7%E0%A4%A8%E0%A4%AA%E0%A4%AC%E0%A4%AE%E0%A4%B0%E0%A4%B2%E0%A4%B8%E0%A4%B9%E0%A4%BE%E0%A4%BF%E0%A5%80%E0%A5%81%E0%A5%83%E0%A5%87%E0%A5%8D" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=2"> <!-- bump v when styles change, so browsers drop their cached copy -->
 <script>
   try { document.documentElement.dataset.theme = localStorage.getItem('sahkarmi-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro'); // hero waits for its reveal (main.js)
@@ -25,7 +25,7 @@
 <body>
 <a class="skip" href="#note">Skip to the note</a>
 <header class="bar">
-  <a class="mark" href="#top"><i aria-hidden="true"></i>Sahkarmi</a>
+  <a class="mark" href="#top"><img class="for-dark" src="assets/logo-dark.png" alt="Sahkarmi" width="426" height="104"><img class="for-light" src="assets/logo-light.png" alt="Sahkarmi" width="426" height="104"></a>
   <nav aria-label="Main"><a href="#workers">Workers</a><a href="#how">How we work</a><a href="#about">About</a></nav>
   <button class="theme" id="theme" type="button" aria-label="Dark theme"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z"/></svg></button>
   <a class="in" href="https://app.sahkarmi.ai/signin" target="_blank" rel="noopener">Log in</a>

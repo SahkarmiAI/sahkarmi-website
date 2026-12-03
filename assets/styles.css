@@ -50,8 +50,9 @@ b { font-weight: 400; }
 /* Bar */
 .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.5rem; padding: .75rem clamp(1.25rem, 4vw, 3rem); padding-top: calc(.75rem + env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, var(--blue), var(--mint)); box-shadow: 0 0 10px var(--glow); transform: scaleX(0); transform-origin: 0 0; }
-.mark { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; color: var(--ink); text-decoration: none; margin-right: auto; }
-.mark i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px 2px var(--glow); }
+.mark { display: flex; flex: none; margin-right: auto; }
+.mark img { height: 38px; width: auto; }
+[data-theme="light"] .mark .for-dark, [data-theme="dark"] .mark .for-light { display: none; } /* one logo per theme */
 .bar nav { display: flex; gap: 1.75rem; }
 .bar a { white-space: nowrap; }
 .bar nav a { color: var(--quiet); text-decoration: none; font-size: 1rem; }
@@ -204,8 +205,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .layers div { grid-template-columns: 1fr; gap: .25rem; }
   .form { grid-template-columns: 1fr; }
 }
-@media (max-width: 560px) { .bar .talk { display: none; } } /* the hero's Talk to Naivedya sits just below */
-@media (max-width: 360px) { .bar { gap: .25rem; padding-inline: .75rem; } .mark { font-size: 1.1rem; } .bar .up { padding: 0 .85rem; } }
+@media (max-width: 560px) { .bar .talk { display: none; } .mark img { height: 30px; } } /* the hero's Talk to Naivedya sits just below */
+@media (max-width: 360px) { .bar { gap: .25rem; padding-inline: .75rem; } .bar .up { padding: 0 .85rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .tick { stroke-dashoffset: 0; }
