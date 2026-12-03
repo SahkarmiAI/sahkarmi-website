@@ -107,11 +107,31 @@ if (window.gsap) {
     gsap.fromTo('.timeline', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 80%', end: 'bottom 50%', scrub: .6 } });
     // The stack opens only once it's fully on screen, and is fully open before it leaves. Wide: it tops the section and is
     // done 200px before it unsticks (at 640px = 6rem top + 34rem tall), so it holds open. Narrow: it ends the section, done mid-screen.
-    // Measured from #built rather than the stack, whose position changes while it sticks.
-    const built = $('#built'), stackEnd = () => parseFloat(getComputedStyle(built).paddingTop) + $('.stack').offsetHeight;
+    // Measured from the heading beside it rather than the stack, whose position changes while it sticks.
+    const built = $('#built'), stackEnd = () => $('#built h2').getBoundingClientRect().top - built.getBoundingClientRect().top + $('.stack').offsetHeight;
     gsap.fromTo('.stack', { '--spread': 0 }, { '--spread': 1, ease: 'none', scrollTrigger: { trigger: built,
       start: () => wide() ? `top+=${stackEnd()} bottom` : 'bottom bottom', end: () => wide() ? 'bottom 840px' : 'bottom 55%', scrub: .4 } });
+    // Technologies drift in two rows, opposite ways; scrolling quickens them, pointing at them slows them to a stop
+    const belt = $('.belt'), drift = [];
+    document.fonts.ready.then(() => { // measure once the text has its final width
+      belt.classList.add('moving');
+      [...belt.children].forEach((ul, i) => {
+        const set = [...ul.children], w = ul.scrollWidth; // one set, trailing gap included
+        while (ul.scrollWidth < w + screen.width) set.forEach(li => ul.append(Object.assign(li.cloneNode(true), { ariaHidden: 'true' })));
+        drift.push(gsap.fromTo(ul, { x: i ? -w : 0 }, { x: i ? 0 : -w, duration: w / 45, ease: 'none', repeat: -1 }));
+      });
+      gsap.from(belt.children, { opacity: 0, y: 24, duration: 1.2, stagger: .15, ease: 'expo.out', scrollTrigger: { trigger: belt, start: 'top 90%' } });
+    });
+    let held = false;
+    const ease = to => drift.forEach(t => gsap.to(t, { timeScale: to, duration: .8, overwrite: true }));
+    ScrollTrigger.create({ trigger: belt, start: 'top bottom', end: 'bottom top', onUpdate: s => {
+      if (held) return;
+      drift.forEach(t => t.timeScale(1 + Math.min(Math.abs(s.getVelocity()) / 300, 5)));
+      ease(1);
+    } });
     if (!fine) return;
+    belt.addEventListener('pointerenter', () => { held = true; ease(0); });
+    belt.addEventListener('pointerleave', () => { held = false; ease(1); });
     // Tiles tilt toward the pointer; the two main buttons lean in (kept to two, per the motion guide)
     $$('.tiles li').forEach(li => {
       const rx = gsap.quickTo(li, 'rotationX', { duration: .5, ease: 'power3' }), ry = gsap.quickTo(li, 'rotationY', { duration: .5, ease: 'power3' });
