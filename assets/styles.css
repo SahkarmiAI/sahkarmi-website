@@ -262,15 +262,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .tiles, .tiles.four, .req { grid-template-columns: 1fr 1fr; }
   .stack { position: relative; top: 0; height: 24rem; }
   .stack i { width: 12rem; height: 12rem; margin: -6rem; }
+  .stage { position: relative; } /* the scene sits above the headline and scrolls away with it, never behind the text */
+  .hero { justify-content: flex-end; padding-top: 34svh; }
 }
 @media (max-width: 900px) { .bar nav { display: none; } } /* the footer has the same links */
 @media (max-width: 720px) {
   body { font-size: 1.0625rem; }
   .wrap { padding-top: 6rem; }
   .bar { gap: .5rem; }
-  .hero { justify-content: flex-end; padding-top: 34svh; }
   .lbl { font-size: .75rem; }
   .lbl.waste { translate: -100% -170%; }
+  .lbl:not(.r, .hub, .waste, .saved) { translate: calc(-100% - 10px) -50%; } /* source names beside their dots, clear of the streams */
   .context { margin-bottom: 1.5rem; }
   .letter { padding: 1.25rem 1.1rem 1.25rem; }
   .q { grid-template-columns: 1fr; gap: .25rem; }

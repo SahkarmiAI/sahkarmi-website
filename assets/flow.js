@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 
 const stage = document.querySelector('.stage'), cv = document.getElementById('flow');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 720;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 720, narrow = () => innerWidth <= 960;
 const touch = !matchMedia('(pointer: fine)').matches; // no mouse to tilt the scene, so it turns on its own
 // Bloom only on larger screens: phones skip ten module downloads and most of the GPU work
 const post = phone() ? null : await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass']
@@ -106,9 +106,9 @@ function start() {
     const pr = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 2);
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false); composer?.setPixelRatio(pr); composer?.setSize(W, H);
     camera.aspect = W / H; camera.updateProjectionMatrix();
-    // Fit the scene between two screen fractions: right of the headline on wide screens, above it on phones
+    // Fit the scene between two screen fractions: right of the headline on wide screens, above it on phones and tablets
     const halfH = Math.tan(THREE.MathUtils.degToRad(19)) * 7.5, halfW = halfH * camera.aspect, hero = document.querySelector('.hero').getBoundingClientRect();
-    const [L, R, Y] = phone() ? [.12, .76, .6] : [Math.max(.5, (hero.right + 32) / W), .87, 0];
+    const [L, R, Y] = narrow() ? [phone() ? .25 : .12, .76, .6] : [Math.max(.5, (hero.right + 32) / W), .87, 0];
     const left = (2 * L - 1) * halfW, s = Math.min(1, ((2 * R - 1) * halfW - left) / 4.2);
     world.scale.setScalar(s); world.position.set(left + 2.4 * s, Y * halfH, 0);
     mat.uniforms.uScale.value = H * pr * .05 * Math.max(.55, s); // smaller scene, smaller points
@@ -159,7 +159,7 @@ function start() {
 
   paint(); size(); draw(); run();
   new ResizeObserver(() => { size(); draw(); }).observe(stage);
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }).observe(stage.parentElement);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }).observe(stage); // narrow screens: the stage scrolls away, so the scene stops when it's gone
   document.addEventListener('visibilitychange', run);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } });
   document.addEventListener('spot', e => { focus = e.detail; draw(); });

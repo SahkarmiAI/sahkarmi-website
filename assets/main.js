@@ -113,10 +113,11 @@ if (window.gsap) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   document.fonts.addEventListener('loadingdone', remeasure); // fonts arrive late and reflow the page
   document.addEventListener('toggle', () => setTimeout(remeasure, 400), true); // a finding or question opened or closed (it animates for .35s)
-  const reads = $$('[data-focus]').map(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: () => {
-    reading = reads.find(t => t.isActive)?.trigger.dataset.focus ?? null;
+  const reads = []; // filled as they're made: one can fire while being created (a reload part-way down the page)
+  $$('[data-focus]').forEach(el => reads.push(ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: self => {
+    reading = (self.isActive ? self : reads.find(t => t.isActive))?.trigger.dataset.focus ?? null;
     tell('spot', reading);
-  } }));
+  } })));
   const fine = matchMedia('(pointer: fine)').matches;
   const wide = () => innerWidth > 960; // the stack sits beside the text (and sticks) above this width
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
