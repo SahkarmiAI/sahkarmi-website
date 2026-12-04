@@ -4,6 +4,8 @@ A static website: plain HTML, CSS and JavaScript. No build step, no server code.
 
 ```
 index.html          the page and all its words
+privacy.html        privacy policy  } separate pages, styled by the same styles.css;
+terms.html          terms of use    } assets/legal.js runs their theme toggle and contents
 assets/styles.css   all styling; colours and fonts are the tokens at the top
 assets/main.js      settings (SITE), interactions and scroll motion (GSAP from cdnjs)
 assets/flow.js      the 3D flow of spend behind the note (three.js from jsDelivr)
