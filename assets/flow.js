@@ -1,6 +1,7 @@
 /* The flow of AI spend, in WebGL behind the note. Every point is a charge travelling from where it was
    billed, through Hisaab, to the team that spent it. Ember points are waste. After you approve the fix,
    each support charge that reaches Hisaab turns mint and pools as savings instead of leaking away.
+   It holds still while the note scrolls over it; reading or pointing at a finding lights its stream ('spot').
    Listens for 'spot', 'approved' and 'theme' from main.js. */
 import * as THREE from 'three';
 
@@ -86,19 +87,19 @@ function start() {
   const labels = [...SRC.map(([n, p]) => tag(n, p)), ...TEAM.map(([n, p]) => tag(n, p, 'r')), tag('Hisaab', HUB.clone().add(V(0, -.5, 0)), 'hub'),
     tag('Wasted: $6,400 a month', LEAKR.curve.getPoint(.62), 'waste'), tag('Saved: $6,400 a month', POOL.clone().add(V(0, -.42, 0)), 'saved')];
 
-  let baseY = 0, col, dark, focus = null, saved = false, savedK = 0, mx = 0, my = 0, rx = 0, ry = 0, scroll = 0, W = 1, H = 1, last = 0;
+  let col, dark, focus = null, saved = false, savedK = 0, mx = 0, my = 0, rx = 0, ry = 0, W = 1, H = 1, last = 0;
   const RGB = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
   const paint = () => {
     const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     dark = document.documentElement.dataset.theme !== 'light';
-    col = { bg: css('--bg'), blue: css('--blue'), ember: css('--ember'), mint: css('--mint'), quiet: css('--quiet') };
+    col = { bg: css('--bg'), flow: css('--flow'), blue: css('--blue'), ember: css('--ember'), mint: css('--mint'), quiet: css('--quiet') };
     scene.background = new THREE.Color(col.bg);
-    [col.blue, col.ember, col.mint].forEach((c, i) => RGB[i].set(c));
+    [col.flow, col.ember, col.mint].forEach((c, i) => RGB[i].set(c));
     nodeMat.color.set(col.quiet); hubMat.color.set(col.blue); poolMat.color.set(col.mint);
-    lineMat.color.set(col.blue); leakLine.color.set(col.ember); poolLine.color.set(col.mint);
+    lineMat.color.set(col.blue); leakLine.color.set(col.ember); poolLine.color.set(col.mint); lineMat.opacity = dark ? .12 : .2;
     mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = true;
     if (bloom) bloom.enabled = dark;
-    mat.uniforms.uBoost.value = dark ? (bloom ? 1 : 1.25) : (bloom ? 2.2 : 1.6); pts.forEach(p => p.c = -1);
+    mat.uniforms.uBoost.value = dark ? (bloom ? 1 : 1.25) : (bloom ? 1.45 : 1.1); pts.forEach(p => p.c = -1); // light: fine grain, like ink on paper
   };
   const size = () => {
     W = stage.clientWidth; H = stage.clientHeight;
@@ -109,7 +110,7 @@ function start() {
     const halfH = Math.tan(THREE.MathUtils.degToRad(19)) * 7.5, halfW = halfH * camera.aspect, hero = document.querySelector('.hero').getBoundingClientRect();
     const [L, R, Y] = phone() ? [.12, .76, .6] : [Math.max(.5, (hero.right + 32) / W), .87, 0];
     const left = (2 * L - 1) * halfW, s = Math.min(1, ((2 * R - 1) * halfW - left) / 4.2);
-    world.scale.setScalar(s); world.position.set(left + 2.4 * s, Y * halfH, 0); baseY = Y * halfH;
+    world.scale.setScalar(s); world.position.set(left + 2.4 * s, Y * halfH, 0);
     mat.uniforms.uScale.value = H * pr * .05 * Math.max(.55, s); // smaller scene, smaller points
   };
 
@@ -131,7 +132,7 @@ function start() {
       const first = p.u < .5, k = first ? p.u * 2 : p.u * 2 - 1;
       at(first ? IN[p.s] : p.out, k, p, i * 3);
       const ends = p.out === LEAKR && !first ? 1 - k : 1;
-      A[i] = p.al += ((lit(p) ? (dark && bloom ? .75 : .95) : .07) * ends - p.al) * .08;
+      A[i] = p.al += ((lit(p) ? (dark ? (bloom ? .75 : .95) : .7) : dark ? .12 : .16) * ends - p.al) * .08;
       const c = p.kind === 'support' ? (p.out === POOLR && !first ? 2 : 1) : p.kind ? 1 : 0;
       if (c !== p.c) { p.c = c; RGB[c].toArray(C, i * 3); geo.attributes.aColor.needsUpdate = true; }
     });
@@ -139,8 +140,7 @@ function start() {
 
     rx += (my * .12 - rx) * .05; ry += (mx * .3 - ry) * .05;
     const sway = touch && !still ? [Math.sin(now / 3300) * .12, Math.sin(now / 2400) * .45] : [0, Math.sin(now / 9000) * .06];
-    world.rotation.set(rx + sway[0], ry + sway[1] - scroll * .25, 0);
-    world.position.y = baseY + scroll * .6 * world.scale.x; camera.position.z = 7.5 - scroll * .8;
+    world.rotation.set(rx + sway[0], ry + sway[1], 0);
     ringA.rotation.z = now / 2600; ringB.rotation.z = -now / 3400; arc.rotation.z = now / 700;
     poolMat.opacity = savedK; poolLine.opacity = savedK * .14; leakLine.opacity = (1 - savedK) * .14;
     pool.scale.setScalar(1 + savedK * .15 + Math.sin(now / 500) * .02 * savedK);
@@ -165,7 +165,5 @@ function start() {
   document.addEventListener('spot', e => { focus = e.detail; draw(); });
   document.addEventListener('approved', e => { saved = e.detail; if (still) pts.forEach(p => { if (p.kind === 'support') p.out = saved ? POOLR : LEAKR; }); draw(); });
   document.addEventListener('theme', () => { paint(); draw(); });
-  // As you read the note, the camera moves in and turns toward the support stream
-  if (window.ScrollTrigger && !still) ScrollTrigger.create({ trigger: '#hisaab', start: 'top top', end: 'bottom bottom', scrub: 1, onUpdate: s => { scroll = s.progress; } });
 }
 start();

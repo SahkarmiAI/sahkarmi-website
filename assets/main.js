@@ -27,24 +27,45 @@ const day = new Date();
 if (day.getHours() * 60 + day.getMinutes() < 6 * 60 + 10) day.setDate(day.getDate() - 1);
 $('#today').textContent = day.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-// Pointing at a finding lights up its stream in the flow
+// Pointing at a finding, or reading it, lights up its stream in the flow
+let reading = null; // the finding in the middle of the screen (set by scroll, below)
 $$('.finds li').forEach(li => ['pointerenter', 'focusin'].forEach(ev => li.addEventListener(ev, () => tell('spot', li.dataset.focus))));
-$('.finds').addEventListener('pointerleave', () => tell('spot', null));
+$('.finds').addEventListener('pointerleave', () => tell('spot', reading));
+
+// Slide to approve: a drag past 85% is a yes, a tap nudges the knob as a hint, and Enter or Space (a click with no pointer) approves
+const knob = $('#yes'), slide = knob.parentElement;
+const slideTo = (x, p, ease) => window.gsap && ease ? gsap.to(slide, { '--x': `${x}px`, '--p': p, duration: .45, ease })
+  : (slide.style.setProperty('--x', `${x}px`), slide.style.setProperty('--p', p));
+knob.onpointerdown = e => {
+  const max = slide.clientWidth - knob.offsetWidth - 8, x0 = e.clientX;
+  let x = 0;
+  knob.setPointerCapture(e.pointerId);
+  knob.onpointermove = m => { x = Math.max(0, Math.min(max, m.clientX - x0)); slideTo(x, x / max); };
+  knob.onpointerup = knob.onpointercancel = () => {
+    knob.onpointermove = knob.onpointerup = knob.onpointercancel = null;
+    if (x > max * .85) { slideTo(max, 1); answer(true); }
+    else if (x > 4) slideTo(0, 0, 'power3.out');
+    else window.gsap?.timeline().to(slide, { '--x': '22px', '--p': .1, duration: .25, ease: 'power2.out' }).to(slide, { '--x': '0px', '--p': 0, duration: .5, ease: 'bounce.out' });
+  };
+};
+knob.onclick = e => { if (!e.detail) answer(true); };
 
 // Approve or not: the note answers, the figure turns mint, and the leak in the flow is redirected
 const ask = $('#ask');
 const answer = yes => {
   ask.classList.toggle('done', yes !== null);
   $('#spike').classList.toggle('approved', yes === true);
+  $('#note').classList.toggle('approved-note', yes === true); // the tally, the meter and the ask's dot turn to savings
+  const [found, saved] = $('#sum').children; found.hidden = yes === true; saved.hidden = yes !== true;
   $('#said-yes').hidden = yes !== true;
   $('#said-no').hidden = yes !== false;
   $('.redo').hidden = yes === null;
   if (yes) $('#said-yes .now').textContent = time(new Date());
   if (yes !== null) $('#redo').focus(); // the pressed button is gone; keep keyboard users in place
+  else slideTo(0, 0);
   tell('approved', yes === true);
   remeasure();
 };
-$('#yes').onclick = () => answer(true);
 $('#no').onclick = () => answer(false);
 $('#redo').onclick = () => { answer(null); $('#yes').focus(); };
 
@@ -92,6 +113,10 @@ if (window.gsap) {
   gsap.registerPlugin(ScrollTrigger, SplitText);
   document.fonts.addEventListener('loadingdone', remeasure); // fonts arrive late and reflow the page
   document.addEventListener('toggle', () => setTimeout(remeasure, 400), true); // a finding or question opened or closed (it animates for .35s)
+  const reads = $$('[data-focus]').map(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 45%', onToggle: () => {
+    reading = reads.find(t => t.isActive)?.trigger.dataset.focus ?? null;
+    tell('spot', reading);
+  } }));
   const fine = matchMedia('(pointer: fine)').matches;
   const wide = () => innerWidth > 960; // the stack sits beside the text (and sticks) above this width
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
@@ -101,8 +126,11 @@ if (window.gsap) {
       reveal();
       gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => split.revert() }) // plain text again, so it re-wraps on resize
         .from(split.lines, { yPercent: 110, duration: 1.2, stagger: .09 })
-        .from('.hero .context, .hero .date, .hero .sign, .hero .ctas', { opacity: 0, y: 12, duration: .8, stagger: .08 }, .25);
+        .from('.hero .context, .hero .date, .hero .sign, .hero .ctas, .hero .scan', { opacity: 0, y: 12, duration: .8, stagger: .08 }, .25);
     });
+    // The knob shows once that it slides, as the ask comes into view
+    ScrollTrigger.create({ trigger: '#ask', start: 'top 75%', once: true, onEnter: () => gsap.timeline({ delay: .4 })
+      .to(slide, { '--x': '26px', '--p': .12, duration: .5, ease: 'power2.out' }).to(slide, { '--x': '0px', '--p': 0, duration: .7, ease: 'bounce.out' }) });
     gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
     gsap.fromTo('.timeline', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 80%', end: 'bottom 50%', scrub: .6 } });
     // The stack opens only once it's fully on screen, and is fully open before it leaves. Wide: it tops the section and is

@@ -16,7 +16,7 @@
 <!-- Fonts load without blocking the first paint (media swaps to "all" once loaded) -->
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@300&display=swap&text=%E0%A4%81%E0%A4%85%E0%A4%86%E0%A4%88%E0%A4%89%E0%A4%95%E0%A4%96%E0%A4%97%E0%A4%9A%E0%A4%9B%E0%A4%9C%E0%A4%9F%E0%A4%A4%E0%A4%A5%E0%A4%A6%E0%A4%A8%E0%A4%AA%E0%A4%AC%E0%A4%AD%E0%A4%AE%E0%A4%AF%E0%A4%B0%E0%A4%B2%E0%A4%B5%E0%A4%B8%E0%A4%B9%E0%A4%BC%E0%A4%BE%E0%A4%BF%E0%A5%80%E0%A5%81%E0%A5%87%E0%A5%8B%E0%A5%8D" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=4"> <!-- bump v when styles change, so browsers drop their cached copy -->
+<link rel="stylesheet" href="assets/styles.css?v=6"> <!-- bump v when styles change, so browsers drop their cached copy -->
 <script>
   try { document.documentElement.dataset.theme = localStorage.getItem('sahkarmi-theme') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro'); // hero waits for its reveal (main.js)
@@ -42,13 +42,18 @@
     <div class="hero">
       <p class="context">Sahkarmi builds AI workers that each do one real job, every day. This is this morning's note from the first one.</p>
       <p class="date"><time id="today"></time>, 06:10</p>
-      <h1>Good morning. You spent $1,642 on AI yesterday. I know where every dollar went, and $242 of it was wasted.</h1>
+      <h1>Good morning. Yesterday's AI bill was $1,642, and $242 of it was waste.</h1>
       <p class="sign">Hisaab (<span lang="hi">हिसाब</span>), your AI spend worker</p>
       <p class="ctas"><a class="btn magnet" href="https://app.sahkarmi.ai/signup" target="_blank" rel="noopener">Get started</a> <a class="btn" href="#talk">Book a free Money Scan</a> <a class="btn ghost" href="#talk">Talk to Naivedya</a></p>
       <p class="scan">Money Scan: 14 days, look only, nothing changed.</p>
     </div>
 
     <article class="panel letter" id="note" aria-label="What Hisaab found">
+      <header class="tally">
+        <p id="sum" aria-live="polite"><span>$7,270 a month of waste, found in three places this morning.</span><span hidden>Saved $6,400 a month. $870 a month is still open.</span></p>
+        <p class="meter" aria-hidden="true"><i class="fixable" style="--w:6400"></i><i style="--w:690"></i><i style="--w:180"></i></p>
+      </header>
+      <div class="thread">
       <ol class="finds">
         <li data-focus="seats"><details><summary><time>06:02</time><span class="what">23 ChatGPT seats nobody has opened in 60 days</span><span class="amt">$690 a month</span></summary>
           <div class="why"><p>Nine belong to people who have left. The other fourteen were bought for a pilot that ended in August. Each seat can be removed from the dashboard with one click.</p></div></details></li>
@@ -67,12 +72,16 @@
           <div class="why"><p>Sales has 12 people on one tool, Ops has 5 on the other. Moving Ops across keeps every recording and drops a subscription.</p></div></details></li>
       </ol>
 
-      <div class="ask" id="ask">
-        <p class="q">One fix needs your yes: trim the support bot to the last five messages. It saves $6,400 a month.</p>
-        <p class="choose"><button class="btn" id="yes" type="button">Approve</button> <button class="btn ghost" id="no" type="button">Not now</button></p>
+      <div class="ask" id="ask" data-focus="support">
+        <p class="q"><time>06:10</time>One fix needs your yes: trim the support bot to the last five messages. It saves $6,400 a month.</p>
+        <div class="choose">
+          <div class="slide"><button class="knob" id="yes" type="button" aria-label="Approve: trim the support bot"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button><span>Slide to approve</span></div>
+          <button class="link" id="no" type="button">Not now</button>
+        </div>
         <p class="reply" id="said-yes" role="status" hidden><svg class="tick" viewBox="0 0 40 30" aria-hidden="true"><path pathLength="1" d="M3 17c4 3 7 6 10 10C19 17 27 8 37 3"/></svg>Thank you. Approved at <time class="now"></time>. I'll apply it, watch the quality for a week and report back each morning.</p>
         <p class="reply" id="said-no" role="status" hidden>No change made. It stays on my list, and you can approve it from the dashboard whenever you're ready.</p>
         <p class="redo" hidden><button class="link" id="redo" type="button">Change my answer</button></p>
+      </div>
       </div>
     </article>
 
@@ -253,8 +262,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/SplitText.min.js"></script>
-<script src="assets/main.js?v=4"></script> <!-- bump v when main.js changes -->
+<script src="assets/main.js?v=6"></script> <!-- bump v when main.js changes -->
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
-<script type="module" src="assets/flow.js"></script>
+<script type="module" src="assets/flow.js?v=5"></script>
 </body>
 </html>
