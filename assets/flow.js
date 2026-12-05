@@ -6,16 +6,16 @@
 import * as THREE from 'three';
 
 const stage = document.querySelector('.stage'), cv = document.getElementById('flow');
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 720, narrow = () => innerWidth <= 960;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = () => innerWidth <= 720, narrow = () => innerWidth <= 1180;
 const touch = !matchMedia('(pointer: fine)').matches; // no mouse to tilt the scene, so it turns on its own
 // Bloom only on larger screens: phones skip ten module downloads and most of the GPU work
 const post = phone() ? null : await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass']
   .map(n => import(`three/addons/postprocessing/${n}.js`))).catch(() => null);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// World layout (y is up). [label, position, share of spend]
-const SRC = [['OpenAI', V(-2.4, .95, -.4), .4], ['Anthropic', V(-2.4, .32, -.1), .32], ['Cloud', V(-2.4, -.32, .2), .16], ['Cards', V(-2.4, -.95, .5), .12]];
-const TEAM = [['Support', V(1.8, .85, .3), .44], ['Sales', V(1.8, 0, 0), .32], ['Ops', V(1.8, -.85, -.3), .24]];
+// World layout (y is up). [label, position, share of spend, its part of yesterday's $1,642 bill, the finding it lights]
+const SRC = [['OpenAI', V(-2.4, .95, -.4), .4, '$657'], ['Anthropic', V(-2.4, .32, -.1), .32, '$525'], ['Cloud', V(-2.4, -.32, .2), .16, '$263'], ['Cards', V(-2.4, -.95, .5), .12, '$197', 'seats']];
+const TEAM = [['Support', V(1.8, .85, .3), .44, '$722', 'support'], ['Sales', V(1.8, 0, 0), .32, '$525', 'tools'], ['Ops', V(1.8, -.85, -.3), .24, '$395', 'tools']];
 const HUB = V(-.55, 0, 0), LEAK = V(3.6, 2.5, -1.4), POOL = V(.75, -1.75, .7);
 
 // Each route is a smooth curve sampled once into a table of points and a frame for the spiral offset
@@ -42,7 +42,7 @@ function start() {
   let composer, bloom;
   if (post) {
     const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = post;
-    composer = new EffectComposer(renderer); bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .55, .35, .05);
+    composer = new EffectComposer(renderer); bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .38, .35, .05);
     composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass());
   }
 
@@ -70,10 +70,10 @@ function start() {
 
   // Nodes, faint guide lines, the Hisaab rings and the savings pool
   const basic = (color, opacity = 1) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity });
-  const nodeMat = basic(0xffffff), hubMat = basic(0xffffff), poolMat = basic(0xffffff, 0), lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: .12 });
+  const nodeMat = basic(0xffffff), ringMat = basic(0xffffff, .55), hubMat = basic(0xffffff), poolMat = basic(0xffffff, 0), lineMat = new THREE.LineBasicMaterial({ transparent: true, opacity: .12 });
   const leakLine = new THREE.LineBasicMaterial({ transparent: true, opacity: .14 }), poolLine = new THREE.LineBasicMaterial({ transparent: true, opacity: 0 });
-  const dot = new THREE.SphereGeometry(.045, 20, 12);
-  [...SRC, ...TEAM].forEach(([, p]) => { const m = new THREE.Mesh(dot, nodeMat); m.position.copy(p); world.add(m); });
+  const dot = new THREE.SphereGeometry(.022, 16, 10), ring = new THREE.TorusGeometry(.075, .005, 8, 64); // each end of the flow: a point inside a ring
+  [...SRC, ...TEAM].forEach(([, p]) => [new THREE.Mesh(dot, nodeMat), new THREE.Mesh(ring, ringMat)].forEach(m => { m.position.copy(p); world.add(m); }));
   [...IN, ...OUT].forEach(r => world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(r.curve.getPoints(80)), lineMat)));
   world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(LEAKR.curve.getPoints(80)), leakLine));
   world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(POOLR.curve.getPoints(80)), poolLine));
@@ -83,34 +83,39 @@ function start() {
   const pool = new THREE.Mesh(new THREE.TorusGeometry(.3, .008, 12, 160), poolMat); pool.position.copy(POOL); pool.rotation.x = 1.3; world.add(pool);
 
   // HTML labels that follow their 3D points (crisp text, theme aware)
-  const tag = (text, at, cls = '') => { const el = document.createElement('span'); el.className = `lbl ${cls}`; el.textContent = text; stage.append(el); return { el, at }; };
-  const labels = [...SRC.map(([n, p]) => tag(n, p)), ...TEAM.map(([n, p]) => tag(n, p, 'r')), tag('Hisaab', HUB.clone().add(V(0, -.5, 0)), 'hub'),
-    tag('Wasted: $6,400 a month', LEAKR.curve.getPoint(.62), 'waste'), tag('Saved: $6,400 a month', POOL.clone().add(V(0, -.42, 0)), 'saved')];
+  const tag = (html, at, cls = '', key) => { const el = document.createElement('span'); el.className = `lbl ${cls}`; el.innerHTML = html; stage.append(el); return { el, at, key }; };
+  const end = cls => ([n, p, , amt, key]) => tag(`${n}<small>${amt}</small>`, p, cls, key || '-');
+  const labels = [...SRC.map(end('')), ...TEAM.map(end('r')), tag('Hisaab<small>$1,642 yesterday</small>', HUB.clone().add(V(0, -.5, 0)), 'hub'),
+    tag('Wasted: $6,400 a month', LEAKR.curve.getPoint(.78), 'waste'), tag('Saved: $6,400 a month', POOL.clone().add(V(0, -.42, 0)), 'saved')];
+  const mark = () => labels.forEach(l => l.key && l.el.classList.toggle('dim', !!focus && l.key !== focus)); // reading a finding names its ends
 
   let col, dark, focus = null, saved = false, savedK = 0, mx = 0, my = 0, rx = 0, ry = 0, W = 1, H = 1, last = 0;
   const RGB = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
   const paint = () => {
     const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     dark = document.documentElement.dataset.theme !== 'light';
-    col = { bg: css('--bg'), flow: css('--flow'), blue: css('--blue'), ember: css('--ember'), mint: css('--mint'), quiet: css('--quiet') };
+    col = { bg: css('--bg'), ink: css('--ink'), flow: css('--flow'), blue: css('--blue'), ember: css('--ember'), mint: css('--mint'), quiet: css('--quiet') };
     scene.background = new THREE.Color(col.bg);
     [col.flow, col.ember, col.mint].forEach((c, i) => RGB[i].set(c));
-    nodeMat.color.set(col.quiet); hubMat.color.set(col.blue); poolMat.color.set(col.mint);
+    nodeMat.color.set(col.ink); ringMat.color.set(col.blue); hubMat.color.set(col.blue); poolMat.color.set(col.mint);
     lineMat.color.set(col.blue); leakLine.color.set(col.ember); poolLine.color.set(col.mint); lineMat.opacity = dark ? .12 : .2;
     mat.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = true;
     if (bloom) bloom.enabled = dark;
-    mat.uniforms.uBoost.value = dark ? (bloom ? 1 : 1.25) : (bloom ? 1.45 : 1.1); pts.forEach(p => p.c = -1); // light: fine grain, like ink on paper
+    mat.uniforms.uBoost.value = dark ? (bloom ? 1 : 1.1) : (bloom ? 1.45 : 1.1); pts.forEach(p => p.c = -1); // light: fine grain, like ink on paper
   };
   const size = () => {
     W = stage.clientWidth; H = stage.clientHeight;
     const pr = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 2);
     renderer.setPixelRatio(pr); renderer.setSize(W, H, false); composer?.setPixelRatio(pr); composer?.setSize(W, H);
     camera.aspect = W / H; camera.updateProjectionMatrix();
-    // Fit the scene between two screen fractions: right of the headline on wide screens, above it on phones and tablets
-    const halfH = Math.tan(THREE.MathUtils.degToRad(19)) * 7.5, halfW = halfH * camera.aspect, hero = document.querySelector('.hero').getBoundingClientRect();
-    const [L, R, Y] = narrow() ? [phone() ? .25 : .12, .76, .6] : [Math.max(.5, (hero.right + 32) / W), .87, 0];
-    const left = (2 * L - 1) * halfW, s = Math.min(1, ((2 * R - 1) * halfW - left) / 4.2);
-    world.scale.setScalar(s); world.position.set(left + 2.4 * s, Y * halfH, 0);
+    // Fit the scene in a box, centred: on phones and tablets the band above the headline; on wide screens right of the
+    // text column (headline, buttons and the note), with room for the names on both sides, so the note never covers it
+    const unit = H / 2 / Math.tan(THREE.MathUtils.degToRad(19)) / 7.5, box = q => document.querySelector(q).getBoundingClientRect(); // unit: pixels per world unit
+    const hero = document.querySelector('.hero'), text = Math.max(...['.hero', '.hero .ctas', '#note'].map(q => box(q).right));
+    const [L, R, B] = narrow() ? [W * (phone() ? .25 : .16), W * .76, box('.hero').top - box('.stage').top + parseFloat(getComputedStyle(hero).paddingTop) - 16]
+      : [text + 130, W - 130, H];
+    const s = Math.min(1, (R - L) / 4.2 / unit, B / 3.25 / unit); // the flow is 4.2 wide (x -2.4 to 1.8) and 3.25 tall with its names and the leak's (y -1.25 to 2)
+    world.scale.setScalar(s); world.position.set(((L + R) / 2 - W / 2) / unit + .3 * s, (H - B) / 2 / unit - .375 * s, 0);
     mat.uniforms.uScale.value = H * pr * .05 * Math.max(.55, s); // smaller scene, smaller points
   };
 
@@ -132,7 +137,7 @@ function start() {
       const first = p.u < .5, k = first ? p.u * 2 : p.u * 2 - 1;
       at(first ? IN[p.s] : p.out, k, p, i * 3);
       const ends = p.out === LEAKR && !first ? 1 - k : 1;
-      A[i] = p.al += ((lit(p) ? (dark ? (bloom ? .75 : .95) : .7) : dark ? .12 : .16) * ends - p.al) * .08;
+      A[i] = p.al += ((lit(p) ? (dark ? (bloom ? .55 : .5) : .7) : dark ? .1 : .16) * ends - p.al) * .08;
       const c = p.kind === 'support' ? (p.out === POOLR && !first ? 2 : 1) : p.kind ? 1 : 0;
       if (c !== p.c) { p.c = c; RGB[c].toArray(C, i * 3); geo.attributes.aColor.needsUpdate = true; }
     });
@@ -162,7 +167,7 @@ function start() {
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }).observe(stage); // narrow screens: the stage scrolls away, so the scene stops when it's gone
   document.addEventListener('visibilitychange', run);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; } });
-  document.addEventListener('spot', e => { focus = e.detail; draw(); });
+  document.addEventListener('spot', e => { focus = e.detail; mark(); draw(); });
   document.addEventListener('approved', e => { saved = e.detail; if (still) pts.forEach(p => { if (p.kind === 'support') p.out = saved ? POOLR : LEAKR; }); draw(); });
   document.addEventListener('theme', () => { paint(); draw(); });
 }

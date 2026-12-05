@@ -1,16 +1,19 @@
 /* Tokens: dark first; light redefines the same names. */
 :root {
   --bg: #16181C; --bg2: #1D1F24; --panel: rgba(29, 31, 36, .94); --line: rgba(225, 230, 245, .11); /* charcoal */
-  --ink: #EDEEF2; --quiet: #9CA1AD; --blue: #8EA8FF; --on-blue: #16181C; --ember: #FF7A57; --mint: #5BE3A8;
-  --glow: rgba(120, 150, 255, .3); --sheen: rgba(142, 168, 255, .1); --flow: #8EA8FF;
+  /* blue is the logo's blue-to-cyan; --dawn is the low warm light behind the note, --grid the ledger paper under the page */
+  --ink: #EDEEF2; --quiet: #9CA1AD; --blue: #4FB3FF; --on-blue: #06101F; --ember: #FF7A57; --mint: #5BE3A8;
+  --glow: rgba(60, 150, 255, .3); --sheen: rgba(79, 179, 255, .09); --flow: #6FA6FF;
+  --cta: linear-gradient(100deg, #3B7CFF, #3CC2FF); --dawn: rgba(255, 145, 50, .2); --grid: rgba(150, 190, 255, .045);
   --font: 'Source Serif 4', Georgia, serif;
   --deva: 'Noto Serif Devanagari', 'Kohinoor Devanagari', serif;
   color-scheme: dark; interpolate-size: allow-keywords;
 }
 [data-theme="light"] { /* morning paper: a cool mist page, panels lifted a shade, the scene drawn like ink */
   --bg: #ECEEF2; --bg2: #F6F7F9; --panel: rgba(246, 247, 249, .95); --line: rgba(24, 35, 59, .13);
-  --ink: #111A2E; --quiet: #535D76; --blue: #2541B2; --on-blue: #fff; --ember: #C2410C; --mint: #0F7A4F;
-  --glow: rgba(37, 65, 178, .16); --sheen: rgba(37, 65, 178, .06); --flow: #4C5FB8;
+  --ink: #111A2E; --quiet: #535D76; --blue: #0B4FD6; --on-blue: #fff; --ember: #C2410C; --mint: #0F7A4F;
+  --glow: rgba(11, 79, 214, .16); --sheen: rgba(11, 79, 214, .06); --flow: #2F5BC8;
+  --cta: linear-gradient(100deg, #0B3FCC, #0A6BDB); --dawn: rgba(0, 170, 240, .13); --grid: rgba(17, 26, 46, .035);
   color-scheme: light;
 }
 
@@ -37,7 +40,7 @@ b { font-weight: 400; }
   background: linear-gradient(150deg, var(--glow), transparent 35%, transparent 70%, var(--sheen));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 
-.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border: 1px solid var(--blue); border-radius: 999px; background: var(--blue); color: var(--on-blue); font: 400 1rem var(--font); text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px -10px var(--glow); transition: filter .2s, box-shadow .2s, border-color .2s; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border: 1px solid transparent; border-radius: 999px; background: var(--cta) border-box; color: var(--on-blue); font: 400 1rem var(--font); text-decoration: none; cursor: pointer; box-shadow: 0 10px 30px -10px var(--glow); transition: filter .2s, box-shadow .2s, border-color .2s; }
 .btn:hover { filter: brightness(1.12); box-shadow: 0 10px 36px -6px var(--glow); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: default; }
@@ -67,44 +70,52 @@ b { font-weight: 400; }
 .sky { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 calc(100% - 25vh), transparent); mask-image: linear-gradient(#000 calc(100% - 25vh), transparent); }
 .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .stage canvas { display: block; width: 100%; height: 100%; }
-.lbl { position: absolute; left: 0; top: 0; translate: -50% -150%; font-size: .875rem; color: var(--quiet); white-space: nowrap; transition: opacity .3s; }
-.lbl.r { translate: 14px -50%; color: var(--ink); }
-.lbl.hub { translate: -50% 0; color: var(--blue); }
-.lbl.waste { color: var(--ember); translate: -20% -50%; }
+.stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; /* dawn light over the flow; --gy drifts with scroll (main.js) */
+  background: radial-gradient(55% 60% at 30% var(--gy, 32%), var(--dawn), transparent 70%); }
+[data-theme="light"] .stage::before { mix-blend-mode: multiply; }
+#dust { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; } /* dark-mode dust, drawn by main.js; the 3D scene covers it at the top on purpose */
+[data-theme="light"] #dust { display: none; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; /* ledger paper: faint ruled grid, strongest mid-screen */
+  background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 56px 56px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 56px 56px;
+  mask: radial-gradient(90% 70% at 50% 45%, #000 40%, transparent); }
+.lbl { position: absolute; left: 0; top: 0; display: grid; translate: calc(-100% - 14px) -50%; font-size: .875rem; line-height: 1.3; color: var(--ink); text-align: right; white-space: nowrap; transition: opacity .3s; }
+.lbl small { color: var(--quiet); font-size: .8125rem; } /* its part of yesterday's bill */
+.lbl.dim { opacity: .35; } /* while you read a finding, the ends it isn't about step back */
+.lbl.r { translate: 14px -50%; text-align: left; }
+.lbl.hub { translate: -50% 0; color: var(--blue); text-align: center; }
+.lbl.waste { color: var(--ember); translate: calc(-100% - 12px) -50%; } /* left of the leak, above Support */
 .lbl.saved { color: var(--mint); translate: -50% 0; opacity: 0; }
 .intro .hero { visibility: hidden; }
 .note .wrap { position: relative; padding-top: 0; }
 .hero { display: flex; flex-direction: column; max-width: 33rem; padding-block: clamp(2rem, 6vh, 3.5rem) 4rem; }
 .context { color: var(--quiet); font-size: 1rem; max-width: 30rem; margin-bottom: 2.5rem; }
 .date { color: var(--blue); margin-bottom: .75rem; }
-.hero h1 { font-size: clamp(2rem, 1.35rem + 1.9vw, 2.875rem); line-height: 1.12; letter-spacing: -.01em; margin-bottom: 1.25rem; }
+.hero h1 { font-size: clamp(2rem, 1.4rem + 1.6vw, 2.625rem); line-height: 1.12; letter-spacing: -.01em; margin-bottom: 1.25rem; }
 .sign { color: var(--quiet); margin-bottom: 2.5rem; }
 .ctas { display: flex; flex-wrap: wrap; gap: .75rem; }
 .hero .ctas { width: max-content; max-width: calc(100vw - 2 * clamp(1.25rem, 4vw, 3rem)); } /* three buttons on one line where they fit, wider than the text column */
 .scan { color: var(--quiet); font-size: 1rem; margin: .75rem 0 0; }
 
-/* The note as a morning log: a tally of what's at stake, then each finding as a dot on one thread, ending in the ask */
-.letter { max-width: 38rem; padding: 1.5rem 1.75rem 1.75rem; }
-.tally { padding-bottom: 1.25rem; margin-bottom: .5rem; border-bottom: 1px solid var(--line); }
-#sum { font-size: 1.125rem; margin-bottom: .9rem; }
-.meter { display: flex; gap: 3px; height: .5rem; margin: 0; }
-.meter i { flex: var(--w) 1 0; min-width: 6px; border-radius: 9px; background: var(--ember); box-shadow: 0 0 12px -2px var(--ember); transition: background .6s, box-shadow .6s; }
-.approved-note .meter .fixable { background: var(--mint); box-shadow: 0 0 12px -2px var(--mint); }
-.thread { position: relative; padding-left: 1.5rem; }
-.finds { list-style: none; margin: 0; padding: 0; }
-.finds li, .ask { position: relative; }
-.finds li::before, .ask::before { content: ''; position: absolute; left: calc(-1.5rem + .3rem - 4px); top: 1.55rem; width: 9px; height: 9px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 4px var(--panel), 0 0 12px var(--ember); transition: background .6s, box-shadow .6s; }
-.finds li::after { content: ''; position: absolute; left: calc(-1.2rem - .5px); top: calc(1.55rem + 17px); bottom: calc(-1.55rem + 8px); width: 1px; background: var(--line); } /* thread to the next dot */
-.finds li.approved::before { background: var(--mint); box-shadow: 0 0 0 4px var(--panel), 0 0 12px var(--mint); }
-.finds summary { display: grid; grid-template-columns: 3.5rem 1fr auto 1rem; gap: .25rem 1rem; align-items: baseline; padding: 1.1rem 0; cursor: pointer; list-style: none; }
+/* The note as a hisaab (a ledger): one line per finding, a money column ruled down the right, a total ruled off
+   with a single line above and a double line below, as accounts are; then the one question */
+.ledger { --money: 6.5rem; --rule: linear-gradient(var(--line), var(--line)) no-repeat right var(--money) top / 1px 100%; max-width: 33rem; padding-top: 1.5rem; }
+.head { display: flex; justify-content: space-between; margin: 0; padding-bottom: .6rem; border-bottom: 1px solid var(--quiet); color: var(--quiet); font-size: 1rem; }
+.head span:last-child { width: var(--money); text-align: right; }
+.finds { list-style: none; margin: 0; padding: 0; background: var(--rule); }
+.finds li + li { border-top: 1px solid var(--line); }
+.finds summary { display: grid; grid-template-columns: 3.5rem 1fr .6rem var(--money); gap: 1rem; align-items: baseline; padding: 1.1rem 0; cursor: pointer; list-style: none; }
 .finds summary::-webkit-details-marker { display: none; }
-.finds summary::after { content: ''; width: .45rem; height: .45rem; border: solid var(--quiet); border-width: 0 1.5px 1.5px 0; transform: translateY(-.2rem) rotate(45deg); transition: transform .25s; }
+.finds summary::after { content: ''; order: 3; width: .45rem; height: .45rem; border: solid var(--quiet); border-width: 0 1.5px 1.5px 0; transform: translateY(-.2rem) rotate(45deg); transition: transform .25s; }
 .finds [open] summary::after { transform: rotate(-135deg); }
 .finds summary:hover .what { color: var(--blue); }
 .finds time { color: var(--quiet); font-size: 1rem; }
-.amt { color: var(--ember); white-space: nowrap; transition: color .6s, text-shadow .6s; text-shadow: 0 0 18px color-mix(in srgb, var(--ember) 45%, transparent); }
-.approved .amt { color: var(--mint); text-shadow: 0 0 18px color-mix(in srgb, var(--mint) 45%, transparent); }
-.why { padding: 0 2rem 1.25rem 4.5rem; }
+.amt { order: 4; text-align: right; font-size: 1.375rem; color: var(--ember); transition: color .6s; }
+.approved .amt { color: var(--mint); }
+.why { padding: 0 calc(var(--money) + 1.5rem) 1.25rem 4.5rem; }
+.total { background: var(--rule); border-top: 1px solid var(--quiet); border-bottom: 3px double var(--quiet); }
+.total p { display: grid; grid-template-columns: 1fr var(--money); gap: 1rem; align-items: baseline; margin: 0; padding: .8rem 0; }
+.total b { text-align: right; font-size: 1.75rem; color: var(--ember); transition: color .6s; }
+.approved-note .total b { color: var(--mint); }
 details::details-content { height: 0; overflow: clip; transition: height .35s ease, content-visibility .35s allow-discrete; }
 details[open]::details-content { height: auto; }
 
@@ -116,12 +127,13 @@ details[open]::details-content { height: auto; }
 .bars .fix i { background: var(--mint); box-shadow: 0 0 14px var(--mint); }
 .bars figcaption { color: var(--quiet); margin-top: .5rem; }
 
-/* The ask is the last dot on the thread: one deliberate slide to say yes (main.js), Enter on the knob for keyboards */
-.ask { padding-top: 1rem; }
-.ask::before { top: 1.55rem; background: var(--blue); box-shadow: 0 0 0 4px var(--panel), 0 0 14px var(--blue); animation: ping 2.4s ease-out infinite; }
-.ask.done::before { animation: none; background: var(--quiet); box-shadow: 0 0 0 4px var(--panel); }
-.approved-note .ask::before { background: var(--mint); box-shadow: 0 0 0 4px var(--panel), 0 0 12px var(--mint); }
-@keyframes ping { 0% { box-shadow: 0 0 0 4px var(--panel), 0 0 0 4px color-mix(in srgb, var(--blue) 55%, transparent), 0 0 14px var(--blue); } 100% { box-shadow: 0 0 0 4px var(--panel), 0 0 0 14px transparent, 0 0 14px var(--blue); } } /* waiting for you */
+/* The ask: one deliberate slide to say yes (main.js), Enter on the knob for keyboards. Its dot pings while it waits for you */
+.ask { margin-top: 2.5rem; }
+.q time { position: relative; }
+.q time::before { content: ''; position: absolute; left: -1rem; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: ping 2.4s ease-out infinite; }
+.ask.done .q time::before { animation: none; background: var(--quiet); }
+.approved-note .q time::before { background: var(--mint); }
+@keyframes ping { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--blue) 60%, transparent); } to { box-shadow: 0 0 0 9px transparent; } }
 .q { display: grid; grid-template-columns: 3.5rem 1fr; gap: 1rem; font-size: 1.25rem; }
 .q time { color: var(--quiet); font-size: 1rem; padding-top: .25rem; }
 .ask .choose, .ask .reply, .ask .redo { margin-left: 4.5rem; }
@@ -191,10 +203,9 @@ details[open]::details-content { height: auto; }
 .belt.moving { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .belt.moving ul { flex-wrap: nowrap; width: max-content; padding-right: .75rem; } /* trailing gap, so one set's width is exactly one loop */
 .belt li { display: flex; align-items: center; gap: .65rem; padding: .7rem 1.25rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg2); color: var(--quiet); font-size: 1rem; white-space: nowrap; transition: color .3s, border-color .3s, box-shadow .3s; }
-.belt i, .belt li:not(:has(i))::before { flex: none; width: 1.25rem; height: 1.25rem; background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; transition: background .3s; }
-.belt li:not(:has(i))::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; } /* names without a logo get a dot */
+.belt i { flex: none; width: 1.25rem; height: 1.25rem; background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; transition: background .3s; }
 .belt li:hover { color: var(--ink); border-color: color-mix(in srgb, var(--c, var(--blue)) 55%, transparent); box-shadow: 0 0 30px -8px var(--c, var(--glow)); }
-.belt li:hover i, .belt li:hover::before { background: var(--c, var(--ink)); }
+.belt li:hover i { background: var(--c, var(--ink)); }
 
 /* What's underneath: six layers that spread apart as you scroll (--spread from main.js) */
 .layers div { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: .9rem .75rem; margin-inline: -.75rem; border-top: 1px solid var(--line); border-radius: 8px; transition: background .25s; }
@@ -262,7 +273,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .tiles, .tiles.four, .req { grid-template-columns: 1fr 1fr; }
   .stack { position: relative; top: 0; height: 24rem; }
   .stack i { width: 12rem; height: 12rem; margin: -6rem; }
-  .stage { position: relative; } /* the scene sits above the headline and scrolls away with it, never behind the text */
+}
+@media (max-width: 1180px) { /* flow.js narrow(): the scene sits above the headline and scrolls away with it, never behind the text */
+  .stage { position: relative; }
   .hero { justify-content: flex-end; padding-top: 34svh; }
 }
 @media (max-width: 900px) { .bar nav { display: none; } } /* the footer has the same links */
@@ -272,14 +285,17 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   .bar { gap: .5rem; }
   .lbl { font-size: .75rem; }
   .lbl.waste { translate: -100% -170%; }
-  .lbl:not(.r, .hub, .waste, .saved) { translate: calc(-100% - 10px) -50%; } /* source names beside their dots, clear of the streams */
+  .lbl:not(.hub) small { display: none; } /* names only: the ends sit too close for their amounts */
+  .lbl small { font-size: .6875rem; }
+  .q time::before { position: static; display: inline-block; margin-right: .6rem; vertical-align: .1em; } /* the time has its own line here */
   .context { margin-bottom: 1.5rem; }
-  .letter { padding: 1.25rem 1.1rem 1.25rem; }
   .q { grid-template-columns: 1fr; gap: .25rem; }
   .ask .choose, .ask .reply, .ask .redo { margin-left: 0; }
-  .finds summary { grid-template-columns: 3rem 1fr 1rem; grid-template-areas: "t w c" ". a ."; }
-  .finds time { grid-area: t; } .what { grid-area: w; } .amt { grid-area: a; } .finds summary::after { grid-area: c; }
-  .why { padding: 0 0 1.25rem; }
+  .ledger { --money: 4.75rem; }
+  .finds summary { grid-template-columns: 1fr .6rem var(--money); gap: .1rem .75rem; grid-template-areas: "t . ." "w c a"; }
+  .finds time { grid-area: t; } .what { grid-area: w; } .amt { grid-area: a; font-size: 1.1875rem; } .finds summary::after { grid-area: c; }
+  .why { padding: 0 0 1.25rem; background: var(--bg); } /* full width on phones, over the money rule */
+  .total b { font-size: 1.5rem; }
   .bars p { grid-template-columns: 6.5rem 1fr 3.25rem; gap: .75rem; }
   .level { grid-template-columns: 1fr; gap: .5rem; }
   .tiles, .tiles.four, .req { grid-template-columns: 1fr; }

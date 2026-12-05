@@ -41,4 +41,5 @@ Cloudflare Pages, Netlify and Vercel can deploy straight from this private GitHu
 - Words: edit `index.html` directly. Each section starts with a comment like `<!-- WORKERS -->`.
 - Colours and fonts: the tokens at the top of `assets/styles.css`; the dark theme redefines the same names right below.
 - The morning note's figures are example data; keep them consistent (daily waste = monthly savings ÷ 30).
+  The flow's labels split yesterday's $1,642 bill by source and by team (`SRC` and `TEAM` in flow.js); each set must add up to it.
 - Worker names must mean something tied to the job (Hisaab = the accounts, Kursi = chair, seat, and so on).

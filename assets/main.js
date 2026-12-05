@@ -22,6 +22,33 @@ theme.onclick = () => {
   tell('theme');
 };
 
+// Dark mode only: fine dust drifting up behind the page. Depth (z) sets each mote's size, speed and how far it shifts as you scroll.
+{
+  const cv = $('#dust'), ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H, dots, raf = 0;
+  const size = () => {
+    const r = Math.min(devicePixelRatio, 2);
+    if (innerWidth !== W) dots = Array.from({ length: Math.min(220, innerWidth * innerHeight / 6000 | 0) }, () => // re-seed only when the width changes, not when a phone's address bar moves
+      ({ x: Math.random(), y: Math.random() * innerHeight, z: .3 + Math.random() * .7, t: Math.random() * 6.3, warm: Math.random() < .15 }));
+    W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+  };
+  const frame = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const d of dots) {
+      if (!still) { d.y -= d.z * .15; d.t += .01; }
+      const y = ((d.y - scrollY * d.z * .15) % (H + 20) + H + 20) % (H + 20) - 10;
+      ctx.globalAlpha = d.z * (.55 + .3 * Math.sin(d.t));
+      ctx.fillStyle = d.warm ? '#FFB070' : '#9CCBFF';
+      ctx.beginPath(); ctx.arc(d.x * W + Math.sin(d.t) * 6 * d.z, y, d.z * 1.1, 0, 6.3); ctx.fill();
+    }
+    raf = still ? 0 : requestAnimationFrame(frame);
+  };
+  const run = () => { cancelAnimationFrame(raf); if (isDark() && !document.hidden) frame(); else ctx.clearRect(0, 0, W, H); };
+  size(); run();
+  addEventListener('resize', () => { size(); run(); });
+  document.addEventListener('theme', run); document.addEventListener('visibilitychange', run);
+}
+
 // The note is written at 06:10 each day; before that, yesterday's note is the latest
 const day = new Date();
 if (day.getHours() * 60 + day.getMinutes() < 6 * 60 + 10) day.setDate(day.getDate() - 1);
@@ -55,7 +82,7 @@ const ask = $('#ask');
 const answer = yes => {
   ask.classList.toggle('done', yes !== null);
   $('#spike').classList.toggle('approved', yes === true);
-  $('#note').classList.toggle('approved-note', yes === true); // the tally, the meter and the ask's dot turn to savings
+  $('#note').classList.toggle('approved-note', yes === true); // the total and the ask's dot turn to savings
   const [found, saved] = $('#sum').children; found.hidden = yes === true; saved.hidden = yes !== true;
   $('#said-yes').hidden = yes !== true;
   $('#said-no').hidden = yes !== false;
@@ -132,6 +159,8 @@ if (window.gsap) {
     // The knob shows once that it slides, as the ask comes into view
     ScrollTrigger.create({ trigger: '#ask', start: 'top 75%', once: true, onEnter: () => gsap.timeline({ delay: .4 })
       .to(slide, { '--x': '26px', '--p': .12, duration: .5, ease: 'power2.out' }).to(slide, { '--x': '0px', '--p': 0, duration: .7, ease: 'bounce.out' }) });
+    // The dawn light behind the note drifts down a little slower than the page
+    gsap.fromTo('.stage', { '--gy': '32%' }, { '--gy': '58%', ease: 'none', scrollTrigger: { trigger: '.note', start: 'top top', end: 'bottom top', scrub: .6 } });
     gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
     gsap.fromTo('.timeline', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 80%', end: 'bottom 50%', scrub: .6 } });
     // The stack opens only once it's fully on screen, and is fully open before it leaves. Wide: it tops the section and is
