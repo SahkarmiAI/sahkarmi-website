@@ -47,13 +47,14 @@ b { font-weight: 400; }
 .btn.ghost { background: none; color: var(--ink); border-color: var(--line); box-shadow: none; }
 .btn.ghost:hover { border-color: var(--blue); }
 .link { background: none; border: 0; padding: 0; color: var(--blue); font: inherit; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.link, .yours a { display: inline-flex; align-items: center; min-height: 44px; } /* easy to tap */
 .skip { position: absolute; left: -999rem; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 10; padding: .5rem 1rem; background: var(--bg); }
 
 /* Bar */
 .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.5rem; padding: .75rem clamp(1.25rem, 4vw, 3rem); padding-top: calc(.75rem + env(safe-area-inset-top)); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, var(--blue), var(--mint)); box-shadow: 0 0 10px var(--glow); transform: scaleX(0); transform-origin: 0 0; }
-.mark { display: flex; flex: none; margin-right: auto; }
+.mark { display: flex; align-items: center; min-height: 44px; flex: none; margin-right: auto; }
 .mark img { height: 38px; width: auto; }
 [data-theme="light"] .mark .for-dark, [data-theme="dark"] .mark .for-light { display: none; } /* one logo per theme */
 .bar nav { display: flex; gap: 1.75rem; }
@@ -148,7 +149,7 @@ details[open]::details-content { height: auto; }
 .reply { margin: 0; font-size: 1.125rem; }
 .tick { width: 2.4rem; vertical-align: -.35rem; margin-right: .6rem; fill: none; stroke: var(--mint); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px var(--mint)); stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s .1s cubic-bezier(.4, 0, .2, 1) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-.redo { margin: 1rem 0 0; font-size: 1rem; }
+.redo { margin: .25rem 0 0; font-size: 1rem; }
 .after { max-width: 34rem; padding-block: 3rem 2rem; color: var(--quiet); }
 
 /* Control: a three-stop switch */
@@ -165,9 +166,10 @@ details[open]::details-content { height: auto; }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; perspective: 900px; }
 .tiles li { padding: 2rem 2rem 2.25rem; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(420px circle at var(--mx, -50%) var(--my, -50%), var(--sheen), transparent 45%), var(--bg2); will-change: transform; }
 .tiles h3, .word { background: linear-gradient(180deg, var(--ink) 25%, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px var(--glow)); }
-.tiles h3 { font-size: clamp(2.5rem, 1.8rem + 2vw, 3.5rem); font-weight: 300; line-height: 1.1; }
+.tiles h3 { font-size: clamp(2.5rem, 1.8rem + 2vw, 3.5rem); font-weight: 300; line-height: 1.1; padding-bottom: .2em; margin-bottom: -.2em; } /* the gradient only paints inside the box: the padding keeps the tails of p, y and g */
 .means { color: var(--blue); font-size: 1rem; margin: .25rem 0 1.25rem; }
-.tiles p:not(.means) { color: var(--quiet); margin-bottom: 0; }
+.tiles p:not(.means) { color: var(--quiet); }
+.tiles p:not(.means, .tag) { margin-bottom: 0; }
 .tiles .eg { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink); font-size: 1rem; }
 .eg::before { content: 'Example note'; display: block; color: var(--blue); font-size: .875rem; margin-bottom: .25rem; } /* samples, not results */
 .tiles.four { grid-template-columns: repeat(4, 1fr); }
@@ -176,7 +178,7 @@ details[open]::details-content { height: auto; }
 .tiles.solo { grid-template-columns: 1fr; margin-top: 3rem; }
 .solo li { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: auto 1fr; column-gap: 4rem; align-items: center; } /* wide: name left, text right */
 .solo .means { margin-bottom: 0; }
-.tag, .tiles .tag { display: inline-block; margin: 0 0 1rem; padding: .1rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--blue); font-size: .875rem; }
+.tag { display: inline-block; margin: 0 0 1rem; padding: .1rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--blue); font-size: .875rem; }
 .also { color: var(--quiet); max-width: 44rem; margin: 2rem 0 2.5rem; }
 .also b { color: var(--ink); }
 .group { margin: 4rem 0 1.25rem; font-size: 1.5rem; }

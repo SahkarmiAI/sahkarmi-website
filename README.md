@@ -9,13 +9,16 @@ terms.html          terms of use    } assets/legal.js runs their theme toggle an
 assets/styles.css   all styling; colours and fonts are the tokens at the top
 assets/main.js      settings (SITE), interactions and scroll motion (GSAP from cdnjs)
 assets/flow.js      the 3D flow of spend behind the note (three.js from jsDelivr)
-assets/favicon.svg  browser tab icon
+assets/favicon.png  browser tab icon
+assets/share.png    preview image shown when the link is shared (1200 x 630)
+robots.txt          } for search engines; add any new page
+sitemap.xml         } to the sitemap
 apps-script/contact.gs  stores contact-form enquiries in a Google Sheet (runs in Google, not on the site)
 ```
 
-## Before you go live
+## Settings
 
-1. **Contact email.** `contactEmail` in `SITE` at the top of `assets/main.js` is set to `ai@sahkarmi.ai`. Create that mailbox (e.g. Google Workspace on the domain) or change it.
+1. **Contact email.** `contactEmail` in `SITE` at the top of `assets/main.js` is set to `ai@sahkarmi.ai`. It's also written in the three HTML pages.
 2. **Enquiry form.** Enquiries go to a Google Sheet in the Sahkarmi Google account, with an email alert for each one. One-time setup, signed in to that account:
    1. Create a Google Sheet, e.g. "Sahkarmi enquiries".
    2. In the Sheet: **Extensions → Apps Script**. Delete what's there, paste in all of `apps-script/contact.gs`, and save.
@@ -28,18 +31,15 @@ apps-script/contact.gs  stores contact-form enquiries in a Google Sheet (runs in
 3. **Optional links.** Add `bookingUrl` (calendar booking page) and `founderLinkedIn` in `SITE`. Each stays hidden until filled in.
 4. **Domain and name.** The site is built for `sahkarmi.ai`. Before printing anything with the name, search the trademark registries (India, WIPO, USPTO) for "Sahkarmi". The name appears in `index.html` (title, nav, footer) and in the `sahkarmi-theme` storage key.
 
-## Put it online (any one of these)
+## Hosting
 
-- **Cloudflare Pages or Netlify:** create a project, drag and drop this folder, then add your domain in the project's domain settings and follow their DNS instructions.
-- **Vercel:** import the folder (or a GitHub repo containing it) as a static site.
-- **GitHub Pages:** enable Pages in the repository settings (free for public repos; private repos need a paid plan).
-
-Cloudflare Pages, Netlify and Vercel can deploy straight from this private GitHub repo on their free plans, with HTTPS.
+Live at **https://www.sahkarmi.ai** on Netlify (`sahkarmi.ai` redirects there), from the `main` branch's files as they are: no build command.
 
 ## Editing
 
-- Words: edit `index.html` directly. Each section starts with a comment like `<!-- WORKERS -->`.
+- Words: edit `index.html` directly. Each section starts with a comment like `<!-- HOW WE WORK -->`.
 - Colours and fonts: the tokens at the top of `assets/styles.css`; the dark theme redefines the same names right below.
+- After changing `styles.css`, `main.js` or `flow.js`, raise its `?v=` number in the HTML so browsers fetch the new copy.
 - The morning note's figures are example data; keep them consistent (daily waste = monthly savings ÷ 30).
   The flow's labels split yesterday's $1,642 bill by source and by team (`SRC` and `TEAM` in flow.js); each set must add up to it.
 - Worker names must mean something tied to the job (Hisaab = the accounts, Kursi = chair, seat, and so on).
